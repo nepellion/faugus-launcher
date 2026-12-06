@@ -92,6 +92,7 @@ export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/sha
 export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/faugus-launcher/pycache"
 
 case "$1" in
+	--cli)      shift; exec python3 -m faugus.cli "$@";;
 	--shortcut) shift; exec python3 -m faugus.shortcut "$@";;
 	--game)     shift; exec python3 -m faugus.runner --game "$@";;
 	--run)      shift; msg="$1"; shift; exec python3 -m faugus.runner "$msg" "$@";;
@@ -129,6 +130,7 @@ sh "$QUICK_SHARUN" \
 cat > "$APPDIR/bin/faugus-launcher" <<'WRAPPER'
 #!/bin/sh
 case "$1" in
+	--cli)      shift; exec python3 -m faugus.cli "$@";;
 	--shortcut) shift; exec python3 -m faugus.shortcut "$@";;
 	--game)     shift; exec python3 -m faugus.runner --game "$@";;
 	--run)      shift; msg="$1"; shift; exec python3 -m faugus.runner "$msg" "$@";;

@@ -78,6 +78,54 @@ meson ninja pygobject requests pillow vdf psutil icoextract gtk4 libadwaita libm
 # Usage
 [![YouTube](http://i.ytimg.com/vi/Ay6C2f55Pc8/hqdefault.jpg)](https://www.youtube.com/watch?v=Ay6C2f55Pc8)
 
+## Command line
+
+`faugus-launcher-cli` manages the same games as the launcher window. Games are
+written to the same `games.json` file, and categories are shared with the UI.
+
+```sh
+# Windows game (Proton)
+faugus-launcher-cli game add win "My Game" \
+    --path "$HOME/Games/My Game/game.exe" \
+    -c Action -c "Action RPG"
+
+# Native Linux game
+faugus-launcher-cli game add linux "Native Game" \
+    --path /usr/bin/native-game \
+    --runtime umu-steamrt4 -c Indie
+
+# Steam game (the path is the Steam App ID)
+faugus-launcher-cli game add steam "Steam Game" --path 123456
+
+# Store launchers (the executable is derived from the prefix automatically)
+faugus-launcher-cli game add gog "GOG Galaxy"
+
+# Manage entries
+faugus-launcher-cli game list
+faugus-launcher-cli game show "My Game"
+faugus-launcher-cli game edit "My Game" --runner "Proton-GE Latest" --gamemode
+faugus-launcher-cli game run "My Game"
+faugus-launcher-cli game remove "My Game" --remove-prefix --yes
+```
+
+Supported types: `win`/`windows`, `linux`/`native`, `steam`, `egs`/`epic`,
+`amazon`, `battle`, `ea`, `gog`, `rockstar`, `ubisoft` and `wargaming`.
+Windows, Linux, Steam and Epic games require `--path`. Steam and Epic use their
+App ID. The remaining launcher types can derive it from `--prefix`; the CLI only
+creates the entry, so use the UI once to install the launcher itself if the
+prefix is still empty.
+
+When `--prefix` is omitted, the default prefix location from the settings is
+used (`<default-prefix>/<game-id>`, matching the UI). MangoHud, GameMode, SDL,
+sleep inhibition, Discord RPC, Wayland, WoW64 and the selected GPU default to the
+global settings unless overridden with `--mangohud`, `--no-mangohud` and the
+corresponding flags.
+
+Add `--desktop-shortcut` and/or `--appmenu-shortcut` to `game add` to create
+launcher shortcuts at the same time. Use `faugus-launcher-cli game add --help`
+for all available options. The AppImage and `faugus-launcher` wrapper also accept
+the same commands after `--cli`.
+
 # Information
 ### Default prefixes location
 ```

@@ -20,8 +20,8 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 gi.require_version("Gtk", "4.0")
 
 from gi.repository import Gtk, GLib
-from faugus.language_config import *
-from faugus.core import github_api_headers
+from faugus_core.language_config import *
+from faugus_core.core import github_api_headers
 from faugus.utils import widget_children, hide_dialog_action_area, run_in_background, idle_add_while_open, IdComboBox, apply_titlebar_preference, get_effective_accent_rgb
 
 GLib.set_prgname("io.github.Faugus.faugus-launcher")

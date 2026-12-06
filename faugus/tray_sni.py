@@ -1,8 +1,8 @@
 import json
 
 from gi.repository import Gio, GLib
-from faugus.path_manager import APP_ID, FAUGUS_MONO_ICON, FAUGUS_PNG, GAMES_JSON
-from faugus.language_config import setup_gettext
+from faugus_core.path_manager import APP_ID, FAUGUS_MONO_ICON, FAUGUS_PNG, GAMES_JSON
+from faugus_core.language_config import setup_gettext
 
 _ = setup_gettext('faugus-launcher')
 

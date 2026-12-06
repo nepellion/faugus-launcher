@@ -11,7 +11,8 @@ gi.require_version("Gtk", "4.0")
 
 from gi.repository import Gtk, GLib
 from faugus.utils import *
-from faugus.config_manager import *
+from faugus_core.game_model import format_title
+from faugus_core.config_manager import *
 from faugus.migration import fix_legacy_shortcut_icons
 
 GLib.set_prgname("io.github.Faugus.faugus-launcher")

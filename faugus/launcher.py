@@ -18,8 +18,19 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 gi.require_version('Gtk', '4.0')
 
 from gi.repository import Gtk, Gdk, GLib, Gio, GObject, Pango
-from faugus.config_manager import *
+from faugus_core.config_manager import *
 from faugus.utils import *
+from faugus_core.game_model import (
+    LAUNCHER_DEFAULT_LAUNCH_ARGUMENTS,
+    LAUNCHER_EXE_PATHS,
+    Game,
+    format_title,
+    game_to_dict,
+    game_to_save_dict,
+    prepare_game_kwargs,
+    unique_gameid,
+)
+from faugus_core.desktop_shortcut import build_desktop_file_content, write_game_shortcut
 from faugus.steam_setup import *
 from faugus.ea_fix import *
 from faugus.migration import fix_legacy_shortcut_icons
@@ -34,16 +45,6 @@ GLib.set_prgname(APP_ID)
 os.makedirs(COMPATIBILITY_DIR, exist_ok=True)
 
 faugus_backup = False
-
-LAUNCHER_EXE_PATHS = {
-    "amazon": "drive_c/users/steamuser/AppData/Local/Amazon Games/App/Amazon Games.exe",
-    "battle": "drive_c/Program Files (x86)/Battle.net/Battle.net.exe",
-    "ea": "drive_c/Program Files/Electronic Arts/EA Desktop/EA Desktop/EALauncher.exe",
-    "gog": "drive_c/Program Files/GOG Galaxy/GalaxyClient.exe",
-    "rockstar": "drive_c/Program Files/Rockstar Games/Launcher/Launcher.exe",
-    "ubisoft": "drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/UbisoftConnect.exe",
-    "wargaming": "drive_c/ProgramData/Wargaming.net/GameCenter/wgc.exe",
-}
 
 os.makedirs(FAUGUS_LAUNCHER_SHARE_DIR, exist_ok=True)
 os.makedirs(FAUGUS_LAUNCHER_DIR, exist_ok=True)
@@ -5246,28 +5247,7 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
                 game.last_played = entry.get("last_played", game.last_played)
 
     def remove_steam_shortcut(self, title, steam_user=None):
-        for path in get_all_shortcut_paths(steam_user if steam_user is not None else self.steam_user):
-            if os.path.exists(path):
-                try:
-                    with open(path, 'rb') as f:
-                        shortcuts = normalize_shortcuts(vdf.binary_load(f))
-
-                    if "shortcuts" not in shortcuts:
-                        continue
-
-                    to_remove = [app_id for app_id, game in shortcuts["shortcuts"].items() if
-                                 isinstance(game, dict) and game.get("AppName") == title]
-
-                    if to_remove:
-                        for app_id in to_remove:
-                            del shortcuts["shortcuts"][app_id]
-
-                        renumber_shortcuts(shortcuts)
-
-                        with open(path, 'wb') as f:
-                            vdf.binary_dump(shortcuts, f)
-                except SyntaxError:
-                    pass
+        remove_steam_shortcut_by_title(title, steam_user if steam_user is not None else self.steam_user)
 
     def remove_latest_and_order(self, gameid):
         custom_order_data = load_json_file(CUSTOM_ORDER, default={})
@@ -5845,19 +5825,7 @@ class Main(Gtk.ApplicationWindow, HiDpiMixin):
         if not os.path.exists(new_icon_path):
             new_icon_path = FAUGUS_PNG
 
-        game_directory = os.path.dirname(expand_path(game.path))
-        desktop_file_content = build_desktop_file_content(
-            game.title, f'--game {game.gameid}', new_icon_path, game_directory,
-            game_wm_class({"gameid": game.gameid, "runner": game.runner, "launch_arguments": game.launch_arguments})
-        )
-
-        os.makedirs(APP_DIR, exist_ok=True)
-        os.makedirs(DESKTOP_DIR, exist_ok=True)
-
-        shortcut_path = f"{DESKTOP_DIR}/{game.gameid}.desktop" if shortcut == 'desktop' else appmenu_shortcut_path(game.gameid)
-        with open(shortcut_path, 'w') as shortcut_file:
-            shortcut_file.write(desktop_file_content)
-        os.chmod(shortcut_path, 0o755)
+        write_game_shortcut(game, shortcut, new_icon_path)
 
     def add_steam_shortcut(self, game, steam_shortcut_state, icon_temp, icon_final, steam_user=None):
         steam_user = steam_user if steam_user is not None else self.steam_user
@@ -7525,92 +7493,6 @@ class Settings(Gtk.Dialog):
             self.liststore.append([line])
 
         self.liststore.append([""])
-
-
-class Game:
-    def __init__(
-        self,
-        gameid,
-        title,
-        path,
-        prefix,
-        launch_arguments,
-        game_arguments,
-        mangohud,
-        gamemode,
-        sdl_enabled,
-        runner,
-        addapp_enabled,
-        addapp,
-        addapp_bat,
-        addapp_delay,
-        addapp_first,
-        cover,
-        lossless_enabled,
-        lossless_multiplier,
-        lossless_flow,
-        lossless_performance,
-        lossless_hdr,
-        lossless_present,
-        playtime,
-        hidden,
-        no_sleep,
-        category,
-        icon,
-        steamgriddb_id="",
-        pre_launch="",
-        post_launch="",
-        steam_user="",
-        disable_umu="",
-        runtime="",
-        last_played="",
-        discord_rpc="",
-        epic_app="",
-        epic_library="",
-        wayland="",
-        wow64="",
-        gpu="",
-    ):
-        self.gameid = gameid
-        self.title = title
-        self.path = path
-        self.launch_arguments = launch_arguments
-        self.game_arguments = game_arguments
-        self.mangohud = mangohud
-        self.gamemode = gamemode
-        self.discord_rpc = discord_rpc
-        self.prefix = prefix
-        self.sdl_enabled = sdl_enabled
-        self.runner = runner
-        self.addapp_enabled = addapp_enabled
-        self.addapp = addapp
-        self.addapp_bat = addapp_bat
-        self.addapp_delay = addapp_delay
-        self.addapp_first = addapp_first
-        self.cover = cover
-        self.lossless_enabled = lossless_enabled
-        self.lossless_multiplier = lossless_multiplier
-        self.lossless_flow = lossless_flow
-        self.lossless_performance = lossless_performance
-        self.lossless_hdr = lossless_hdr
-        self.lossless_present = lossless_present
-        self.playtime = playtime
-        self.hidden = hidden
-        self.no_sleep = no_sleep
-        self.category = category
-        self.icon = icon
-        self.runtime = runtime
-        self.steamgriddb_id = steamgriddb_id
-        self.pre_launch = pre_launch
-        self.post_launch = post_launch
-        self.steam_user = steam_user
-        self.disable_umu = disable_umu
-        self.last_played = last_played
-        self.epic_app = epic_app
-        self.epic_library = epic_library
-        self.wayland = wayland
-        self.wow64 = wow64
-        self.gpu = gpu
 
 
 class DuplicateDialog(Gtk.Dialog):
@@ -9321,10 +9203,8 @@ class AddGame(Gtk.Dialog, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, Ad
             if getattr(self, 'popover_suggestion', None) is not None:
                 self.popover_suggestion.popdown()
 
-            if active_id in ("amazon", "ea", "rockstar", "ubisoft"):
-                self.launch_arguments = "PROTON_ENABLE_WAYLAND=0"
-            elif active_id == "battle":
-                self.launch_arguments = "WINE_SIMULATE_WRITECOPY=1\nPROTON_ENABLE_WAYLAND=0"
+            if active_id in LAUNCHER_DEFAULT_LAUNCH_ARGUMENTS:
+                self.launch_arguments = LAUNCHER_DEFAULT_LAUNCH_ARGUMENTS[active_id]
 
             path = LAUNCHER_EXE_PATHS.get(active_id, "")
             if path:
@@ -9900,24 +9780,6 @@ class AddGame(Gtk.Dialog, HiDpiMixin, HookEntriesMixin, LaunchArgumentsMixin, Ad
             self.tab_button_widgets[self.tab_names.index("page1")].set_active(True)
             return False
         return True
-
-
-def build_desktop_file_content(title, exec_args, icon_path, working_directory, wm_class=None):
-    if IS_FLATPAK:
-        exec_line = f'Exec=flatpak run --command={LAUNCHER_PATH} io.github.Faugus.faugus-launcher {LAUNCHER_MODULE_ARGS}{exec_args}\n'
-    else:
-        exec_line = f'Exec={LAUNCHER_PATH} {LAUNCHER_MODULE_ARGS}{exec_args}\n'
-
-    return (
-        f'[Desktop Entry]\n'
-        f'Name={title}\n'
-        f'{exec_line}'
-        f'Icon={icon_path}\n'
-        f'Type=Application\n'
-        f'Categories=Game;\n'
-        f'Path={working_directory}\n'
-        + (f'StartupWMClass={wm_class}\n' if wm_class else '')
-    )
 
 
 def create_shortcuts_from_installer(prefix, existing_shortcuts):

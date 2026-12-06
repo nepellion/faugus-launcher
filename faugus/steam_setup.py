@@ -4,7 +4,7 @@ import zlib
 
 import vdf
 from pathlib import Path
-from faugus.path_manager import PathManager, IS_FLATPAK
+from faugus_core.path_manager import PathManager, IS_FLATPAK
 
 
 def _check_command(cmd):
@@ -106,6 +106,44 @@ def get_all_shortcut_paths(account_id=None):
     if account_id and account_id != "all":
         return [USERDATA / account_id / "config/shortcuts.vdf"]
     return [USERDATA / sid / "config/shortcuts.vdf" for sid in list_steam_account_ids()]
+
+
+def remove_steam_shortcut_by_title(title, account_id=None):
+    removed = 0
+
+    for path in get_all_shortcut_paths(account_id):
+        if not os.path.exists(path):
+            continue
+
+        try:
+            with open(path, "rb") as f:
+                shortcuts = normalize_shortcuts(vdf.binary_load(f))
+        except (OSError, SyntaxError, ValueError):
+            continue
+
+        entries = shortcuts.get("shortcuts")
+        if not isinstance(entries, dict):
+            continue
+
+        to_remove = [
+            app_id for app_id, game in entries.items()
+            if isinstance(game, dict) and game.get("AppName") == title
+        ]
+        if not to_remove:
+            continue
+
+        for app_id in to_remove:
+            del entries[app_id]
+        renumber_shortcuts(shortcuts)
+
+        try:
+            with open(path, "wb") as f:
+                vdf.binary_dump(shortcuts, f)
+            removed += len(to_remove)
+        except OSError:
+            pass
+
+    return removed
 
 
 def read_steam_users():

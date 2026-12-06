@@ -8,8 +8,8 @@ import urllib.request
 import shutil
 import argparse
 
-from faugus.path_manager import COMPATIBILITY_DIR
-from faugus.core import github_api_headers
+from faugus_core.path_manager import COMPATIBILITY_DIR
+from faugus_core.core import github_api_headers
 
 CONFIGS = {
     "ge": {

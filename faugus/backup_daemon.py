@@ -14,7 +14,7 @@ from pathlib import Path
 
 from gi.repository import GLib, Gio
 
-from faugus.language_config import *
+from faugus_core.language_config import *
 
 _background_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="faugus-backup-worker")
 

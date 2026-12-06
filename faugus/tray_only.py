@@ -7,7 +7,7 @@ import sys
 import gi
 from gi.repository import Gio, GLib
 
-from faugus.path_manager import APP_ID, CONFIG_FILE_DIR, RUNNING_GAMES, TRAY_BUS_NAME, TRAY_INTERFACE, TRAY_OBJECT_PATH, subprocess_env
+from faugus_core.path_manager import APP_ID, CONFIG_FILE_DIR, RUNNING_GAMES, TRAY_BUS_NAME, TRAY_INTERFACE, TRAY_OBJECT_PATH, subprocess_env
 from faugus.tray_sni import TrayIcon
 
 TRAY_CONTROL_XML = f"""

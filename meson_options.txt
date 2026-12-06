@@ -1,1 +1,2 @@
 option('flatpak_build', type: 'boolean', value: false, description: 'Set to true when building for Flatpak')
+option('build_type', type : 'array', choices : ['gui', 'cli', 'core'], value : ['gui', 'core'])

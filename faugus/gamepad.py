@@ -5,7 +5,7 @@ gi.require_version("Manette", "0.2")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gdk, GLib, GObject, Gtk, Manette
 from faugus.keyboard import VirtualKeyboard
-from faugus.path_manager import PathManager
+from faugus_core.path_manager import PathManager
 from faugus.utils import widget_children, IdComboBox, show_steamgriddb_picker
 from faugus.main_screen_nav import (
     navigate_focus,

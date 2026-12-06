@@ -2,7 +2,7 @@ import json
 import locale
 import gettext
 
-from faugus.path_manager import *
+from faugus_core.path_manager import *
 
 MIN_TRANSLATION_PERCENT = 70
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import vdf
 
-from faugus.path_manager import PathManager, IS_FLATPAK, APP_ID, APP_DIR, DESKTOP_DIR, ICONS_DIR, SHORTCUT_ICONS_DIR, COVERS_DIR, BANNERS_DIR, GAMES_JSON, CONFIG_FILE_DIR, ENVAR_DIR, FILECHOOSER_FOLDERS_FILE, FAUGUS_LAUNCHER_DIR, FAUGUS_LAUNCHER_SHARE_DIR, FAUGUS_LAUNCHER_STATE_DIR
+from faugus_core.path_manager import PathManager, IS_FLATPAK, APP_ID, APP_DIR, DESKTOP_DIR, ICONS_DIR, SHORTCUT_ICONS_DIR, COVERS_DIR, BANNERS_DIR, GAMES_JSON, CONFIG_FILE_DIR, ENVAR_DIR, FILECHOOSER_FOLDERS_FILE, FAUGUS_LAUNCHER_DIR, FAUGUS_LAUNCHER_SHARE_DIR, FAUGUS_LAUNCHER_STATE_DIR
 
 _LEGACY_ICON_BASES = (
     PathManager.user_config('faugus-launcher/icons'),
@@ -147,7 +147,7 @@ def _migrate_artwork_directories():
 
 
 def _migrate_games_json_fields():
-    from faugus.core import load_json_file_or_none, save_json_file
+    from faugus_core.core import load_json_file_or_none, save_json_file
 
     games = load_json_file_or_none(GAMES_JSON)
     if not games:
@@ -188,7 +188,7 @@ def _migrate_games_json_fields():
 
 
 def _migrate_config_json_values():
-    from faugus.core import latest_installed_umu_proton, load_json_file_or_none, save_json_file
+    from faugus_core.core import latest_installed_umu_proton, load_json_file_or_none, save_json_file
 
     config = load_json_file_or_none(CONFIG_FILE_DIR)
     if not config:
@@ -277,7 +277,7 @@ def _migrate_config_json_values():
 
 
 def _migrate_filechooser_folder_keys():
-    from faugus.core import load_json_file_or_none, save_json_file
+    from faugus_core.core import load_json_file_or_none, save_json_file
 
     folders = load_json_file_or_none(FILECHOOSER_FOLDERS_FILE)
     if not folders:
@@ -592,7 +592,7 @@ def fix_legacy_shortcut_icons():
     except Exception:
         pass
     try:
-        from faugus.core import update_games_json
+        from faugus_core.core import update_games_json
         update_games_json()
     except Exception:
         pass
