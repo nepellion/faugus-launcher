@@ -14,9 +14,9 @@ from concurrent.futures import ThreadPoolExecutor
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from faugus.path_manager import FAUGUS_PNG_RASTER, GOGDL, GOG_CONFIG, LEGENDARY, LEGENDARY_CONFIG, PathManager, subprocess_env, GAMES_JSON, PRESETS_FILE, COMPATIBILITY_DIRS, FAUGUS_LAUNCHER_STATE_DIR, PROTON_CACHYOS, MANGOHUD_DIR, GAMEMODERUN, ICONS_DIR, COVERS_DIR, FILECHOOSER_FOLDERS_FILE, CONFIG_FILE_DIR, IS_FLATPAK, LAUNCHER_PATH, LAUNCHER_MODULE_ARGS
+from faugus_core.path_manager import FAUGUS_PNG_RASTER, GOGDL, GOG_CONFIG, LEGENDARY, LEGENDARY_CONFIG, PathManager, subprocess_env, GAMES_JSON, PRESETS_FILE, COMPATIBILITY_DIRS, FAUGUS_LAUNCHER_STATE_DIR, PROTON_CACHYOS, MANGOHUD_DIR, GAMEMODERUN, ICONS_DIR, COVERS_DIR, FILECHOOSER_FOLDERS_FILE, CONFIG_FILE_DIR, IS_FLATPAK, LAUNCHER_PATH, LAUNCHER_MODULE_ARGS
 from gi.repository import Gtk, Gdk, Gio, GLib, GdkPixbuf, Pango, GObject, Adw
-from faugus.core import EPIC_INSTALLED, GOG_INSTALLED, GOG_AUTH, epic_error, epic_installed_game, gog_installed_game, set_gog_installed, installed_mtime, game_wm_class, stop_request_path, kill_by_faugusid, ensure_parent_dir, load_json_file, save_json_file, build_lossless_env, expand_path, resolve_protonpath, resolve_game_runner, get_gpus, get_steamgriddb_session, fetch_steamgriddb_candidates, load_json_file_or_none, version_key
+from faugus_core.core import EPIC_INSTALLED, GOG_INSTALLED, GOG_AUTH, epic_error, epic_installed_game, gog_installed_game, set_gog_installed, installed_mtime, game_wm_class, stop_request_path, kill_by_faugusid, ensure_parent_dir, load_json_file, save_json_file, build_lossless_env, expand_path, resolve_protonpath, resolve_game_runner, get_gpus, get_steamgriddb_session, fetch_steamgriddb_candidates, load_json_file_or_none, version_key
 
 os.environ.setdefault("VK_LOADER_LAYERS_DISABLE", "VK_LAYER_LSFGVK_frame_generation")
 
@@ -1010,7 +1010,7 @@ class IdComboBox(Gtk.DropDown):
 
 
 def apply_titlebar_preference(window):
-    from faugus.config_manager import ConfigManager
+    from faugus_core.config_manager import ConfigManager
     config = ConfigManager().config
     if config.get('header-bar', 'False') == 'True':
         window.set_titlebar(Gtk.HeaderBar())
@@ -1200,40 +1200,6 @@ def load_text_progressively(path, text_view, is_open, on_loaded):
         return GLib.SOURCE_REMOVE
 
     GLib.idle_add(step)
-
-
-def build_desktop_file_content(title, exec_args, icon_path, working_directory, wm_class=None):
-    if IS_FLATPAK:
-        exec_line = f'Exec=flatpak run --command={LAUNCHER_PATH} io.github.Faugus.faugus-launcher {LAUNCHER_MODULE_ARGS}{exec_args}\n'
-    else:
-        exec_line = f'Exec={LAUNCHER_PATH} {LAUNCHER_MODULE_ARGS}{exec_args}\n'
-
-    return (
-        f'[Desktop Entry]\n'
-        f'Name={title}\n'
-        f'{exec_line}'
-        f'Icon={icon_path}\n'
-        f'Type=Application\n'
-        f'Categories=Game;\n'
-        f'Path={working_directory}\n'
-        + (f'StartupWMClass={wm_class}\n' if wm_class else '')
-    )
-
-
-def format_title(title):
-    title = title.strip().lower()
-    title = re.sub(r"[^\w\s-]", "", title)
-    title = re.sub(r"\s+", "-", title)
-    return title
-
-
-def unique_gameid(base, existing_ids):
-    if not base or base not in existing_ids:
-        return base
-    n = 2
-    while f"{base}-{n}" in existing_ids:
-        n += 1
-    return f"{base}-{n}"
 
 
 def as_window(widget):
@@ -2356,47 +2322,6 @@ def stores_installed_mtime():
     return installed_mtime(EPIC_INSTALLED), installed_mtime(GOG_INSTALLED)
 
 
-GAME_FIELDS = [
-    "gameid", "title", "path", "prefix",
-    "launch_arguments", "game_arguments",
-    "mangohud", "gamemode", "sdl_enabled",
-    "runner",
-    "addapp_enabled", "addapp", "addapp_bat", "addapp_delay", "addapp_first",
-    "cover",
-    "lossless_enabled", "lossless_multiplier", "lossless_flow",
-    "lossless_performance", "lossless_hdr", "lossless_present",
-    "playtime", "hidden", "no_sleep", "category", "icon",
-    "steamgriddb_id", "pre_launch", "post_launch",
-    "steam_user", "disable_umu", "runtime", "last_played", "discord_rpc",
-    "epic_app", "epic_library", "gog_app", "gog_library",
-    "wayland", "wow64", "gpu", "cloud_saves",
-]
-
-
-def game_to_dict(game):
-    return {field: getattr(game, field) for field in GAME_FIELDS}
-
-
-def game_to_save_dict(game):
-    return {**game_to_dict(game),
-            "mangohud": True if game.mangohud else "",
-            "gamemode": True if game.gamemode else "",
-            "sdl_enabled": True if game.sdl_enabled else "",
-            "discord_rpc": True if game.discord_rpc else "",
-            "wayland": True if game.wayland else "",
-            "wow64": True if game.wow64 else "",
-            "cloud_saves": True if game.cloud_saves else "",
-            "addapp_enabled": "addapp_enabled" if game.addapp_enabled else "",
-            "disable_umu": True if game.disable_umu else ""}
-
-
-def prepare_game_kwargs(data):
-    defaults = {f: "" for f in GAME_FIELDS}
-    defaults.update({"playtime": 0, "hidden": False, "no_sleep": False,
-                     "category": False, "cloud_saves": True})
-    return {f: data.get(f, defaults[f]) for f in GAME_FIELDS}
-
-
 def build_hook_command_grid(parent, title, key, tooltip):
     label = Gtk.Label(label=title)
     label.set_halign(Gtk.Align.START)
@@ -2723,7 +2648,7 @@ class AddAppMixin:
 
 class LosslessPanel:
     def __init__(self, parent):
-        from faugus.config_manager import ConfigManager
+        from faugus_core.config_manager import ConfigManager
         from faugus.steam_setup import LOSSLESS_DLL
 
         self.cfg = ConfigManager()
@@ -2959,7 +2884,7 @@ def get_system_prefers_dark():
 
 
 def get_effective_accent_rgb():
-    from faugus.config_manager import ConfigManager
+    from faugus_core.config_manager import ConfigManager
     cfg = ConfigManager()
     theme_engine = cfg.config.get('theme-engine', 'adwaita').strip('"')
     accent_color = cfg.get_accent_color()
@@ -3206,7 +3131,7 @@ def create_suggestion_popover(entry, on_pick, align_start=False):
 
 
 def show_steamgriddb_picker(obj, category):
-    from faugus.config_manager import ConfigManager
+    from faugus_core.config_manager import ConfigManager
 
     cfg = ConfigManager()
     api_key = cfg.config.get('steamgriddb-api-key', '').strip('"')
@@ -3571,7 +3496,7 @@ def compute_dominant_color(image_path):
 
 
 def _load_config():
-    from faugus.config_manager import ConfigManager
+    from faugus_core.config_manager import ConfigManager
     return ConfigManager()
 
 

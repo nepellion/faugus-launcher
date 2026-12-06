@@ -13,8 +13,8 @@ from pathlib import Path
 
 from gi.repository import GLib, Gio
 
-from faugus.language_config import *
-from faugus.core import load_json_file, save_json_file, expand_path
+from faugus_core.language_config import *
+from faugus_core.core import load_json_file, save_json_file, expand_path
 
 _background_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="faugus-backup-worker")
 

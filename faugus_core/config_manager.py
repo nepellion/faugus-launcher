@@ -1,5 +1,5 @@
-from faugus.language_config import *
-from faugus.core import load_json_file, save_json_file
+from faugus_core.language_config import *
+from faugus_core.core import load_json_file, save_json_file
 
 
 class ConfigManager:

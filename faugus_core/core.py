@@ -11,7 +11,7 @@ import zlib
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
-from faugus.path_manager import COMPATIBILITY_DIRS, COVERS_DIR, FAUGUS_LAUNCHER_STATE_DIR, GAMES_JSON, GOG_CONFIG, GOGDL, ICONS_DIR, LEGENDARY, LEGENDARY_CONFIG, PROTON_CACHYOS
+from faugus_core.path_manager import COMPATIBILITY_DIRS, COVERS_DIR, FAUGUS_LAUNCHER_STATE_DIR, GAMES_JSON, GOG_CONFIG, GOGDL, ICONS_DIR, LEGENDARY, LEGENDARY_CONFIG, PROTON_CACHYOS
 
 
 def github_api_headers(url):
@@ -388,7 +388,7 @@ def resolve_protonpath(runner):
 def resolve_game_runner(runner):
     if runner != "Default":
         return runner
-    from faugus.config_manager import ConfigManager
+    from faugus_core.config_manager import ConfigManager
     return ConfigManager().config.get('default-runner', '').strip('"')
 
 

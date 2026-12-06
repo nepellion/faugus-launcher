@@ -8,7 +8,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, GLib, Gio, Gdk, GObject
-from faugus.language_config import *
+from faugus_core.language_config import *
 from faugus.utils import ListScroll, style_list, mark_invalid_widget, on_entry_changed, on_entry_query_tooltip, load_compact_time_spin_css, new_file_chooser, destroy_and_release, set_file_chooser_start_folder, build_bottom_button_box, expand_path, run_in_background, idle_add_while_open, add_css_once, show_message_dialog, widget_children, set_button_progress, clear_button_progress
 
 

@@ -16,8 +16,8 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 
 from gi.repository import GLib, Gio
 from threading import Thread, Event
-from faugus.config_manager import *
-from faugus.core import *
+from faugus_core.config_manager import *
+from faugus_core.core import *
 from faugus.ea_fix import *
 from faugus.steam_setup import IS_STEAM_FLATPAK
 from faugus.migration import fix_legacy_shortcut_icons
