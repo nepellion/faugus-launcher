@@ -86,6 +86,7 @@ sh "$QUICK_SHARUN" \
 cat > "$APPDIR/bin/faugus-launcher" <<'WRAPPER'
 #!/bin/sh
 case "$1" in
+	--cli)      shift; exec python3 -m faugus_cli.cli "$@";;
 	--shortcut) shift; exec python3 -m faugus.shortcut "$@";;
 	--game)     shift; exec python3 -m faugus.runner --game "$@";;
 	--run)      shift; msg="$1"; shift; exec python3 -m faugus.runner "$msg" "$@";;
